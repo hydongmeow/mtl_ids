@@ -27,7 +27,7 @@ def create_expert_model(input_dim, blocks=2, units=128, dropout=0.3, pool_list=[
     return model
 
 # A hard parameter-sharing model as a baseline
-def spatial_cnn_model(input_dim, units=64, dropout=0.1, pool=[1, 2, 4, 6, 8], classes=2):
+def hard_mtl_model(input_dim, units=64, dropout=0.1, pool=[1, 2, 4, 6, 8], classes=2):
     """
     Hard parameter sharing MTL model:
     - Shared backbone: Conv blocks + SPP + Dropout
