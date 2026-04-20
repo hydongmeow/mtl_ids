@@ -27,10 +27,10 @@ def create_expert_model(input_dim, blocks=2, units=128, dropout=0.3, pool_list=[
     return model
 
 # A hard parameter-sharing model as a baseline
-def hard_mtl_model(input_dim, blocks=2, units=128, dropout=0.1, pool=[1, 2, 4, 6, 8], classes=2):
+def spatial_cnn_model(input_dim, units=64, dropout=0.1, pool=[1, 2, 4, 6, 8], classes=2):
     """
     Hard parameter sharing MTL model:
-    - Shared backbone: repeated blocks + SPP + Dropout
+    - Shared backbone: Conv blocks + SPP + Dropout
     - Branch A: Multi-class classification (softmax, classes number of categories)
     - Branch B: Binary classification (sigmoid, 1 output)
     """
@@ -41,12 +41,8 @@ def hard_mtl_model(input_dim, blocks=2, units=128, dropout=0.1, pool=[1, 2, 4, 6
     x = layers.Convolution1D(units, 3, padding='same', activation='relu')(inputs)
     x = layers.BatchNormalization()(x)
     x = layers.MaxPool1D(pool_size=2)(x)
-
-    for _ in range(1, blocks):
-        x = layers.Convolution1D(units, 3, padding='same', activation='relu')(x)
-        x = layers.BatchNormalization()(x)
-        x = layers.MaxPool1D(pool_size=2)(x)
-
+    x = layers.Convolution1D(units, 3, padding='same', activation='relu')(x)
+    x = layers.BatchNormalization()(x)
     # Shared SPP + Dropout
     x = SpatialPyramidPooling1D(pool_list=pool)(x)
     x = layers.Dropout(dropout)(x)
